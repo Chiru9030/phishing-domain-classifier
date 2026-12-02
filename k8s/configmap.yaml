@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: phishing-classifier-config
+  namespace: phishing-classifier
+data:
+  HOST: "0.0.0.0"
+  PORT: "8000"
+  DATA_DIR: "/app/data"
+  ENABLE_RDAP_LOOKUP: "false"
+  RATE_LIMIT_RPM: "120"
+  LOG_LEVEL: "INFO"

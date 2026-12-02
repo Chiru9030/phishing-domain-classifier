@@ -1,0 +1,35 @@
+services:
+  phishing-classifier:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/chiru9030/phishing-domain-classifier:v1.0.0
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      DATA_DIR: "/app/data"
+      CLASSIFIER_API_KEY: "${CLASSIFIER_API_KEY:-change-phishing-api-key-in-prod!!}"
+      SESSION_SECRET: "${SESSION_SECRET:-change-phishing-hmac-secret-prod!!}"
+      VIRUSTOTAL_API_KEY: "${VIRUSTOTAL_API_KEY:-}"
+      ENABLE_RDAP_LOOKUP: "${ENABLE_RDAP_LOOKUP:-false}"
+      RATE_LIMIT_RPM: "${RATE_LIMIT_RPM:-120}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - phish_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  phish_data:

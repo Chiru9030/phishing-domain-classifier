@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phishing Domain Classifier v1.0 | Zero-Day Homoglyph &amp; ML Engine</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">PD</div>
+        <div>
+          <div class="title-row">
+            <h1>Phishing Domain Classifier</h1>
+            <span class="badge">LEXICAL ML + HOMOGLYPH v1.0</span>
+          </div>
+          <p class="subtitle">Shannon Entropy • Levenshtein Typosquatting • IDN Punycode (xn--) • Calibrated Logistic Scorer</p>
+        </div>
+      </div>
+
+      <div class="auth-bar">
+        <span id="authStatus" class="pill pill-locked">ANALYST LOCKED</span>
+        <input id="apiKeyInput" type="password" placeholder="Classifier API Key">
+        <button id="authBtn" type="button" class="btn btn-primary">Authenticate</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <article class="kpi">
+        <span class="kpi-label">DOMAINS CLASSIFIED</span>
+        <strong id="kpiTotal" class="kpi-val accent-cyan">0</strong>
+        <span class="kpi-sub">SQLite WAL Persistence</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">PHISHING DETECTED</span>
+        <strong id="kpiPhish" class="kpi-val accent-rose">0</strong>
+        <span class="kpi-sub">Typosquatting / Punycode Hits</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">LAST RISK SCORE</span>
+        <strong id="kpiProb" class="kpi-val accent-emerald">—</strong>
+        <span class="kpi-sub">Calibrated Probability %</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">SHANNON ENTROPY</span>
+        <strong id="kpiEntropy" class="kpi-val">—</strong>
+        <span class="kpi-sub">Randomness Bits / Char</span>
+      </article>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="singlePanel">Single URL / Domain Inspector</button>
+      <button type="button" class="tab" data-tab="batchPanel">Batch Domain Triage</button>
+      <button type="button" class="tab" data-tab="historyPanel">Classification Ledger</button>
+    </nav>
+
+    <main>
+      <section id="singlePanel" class="panel active">
+        <form id="singleForm" class="card single-grid">
+          <div class="field">
+            <label for="domainInput">Target URL or Domain</label>
+            <input id="domainInput" type="text" value="https://paypa1-secure-login.top/auth" placeholder="https://example.com" required>
+          </div>
+          <div class="field-preset">
+            <button id="presetPhishBtn" type="button" class="btn btn-ghost">Spoof Preset</button>
+            <button id="presetCleanBtn" type="button" class="btn btn-ghost">Trusted Preset</button>
+          </div>
+          <button id="classifyBtn" type="submit" class="btn btn-primary">Classify Domain</button>
+        </form>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head">
+              <h2>Verdict &amp; Risk Attribution Drivers</h2>
+              <span id="verdictBadge" class="pill">Awaiting URL</span>
+            </div>
+            <div id="driversList" class="empty-note">Authenticate and click Classify Domain to inspect homoglyph similarity, entropy, and brand spoofing features.</div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Extracted Lexical Telemetry</h2>
+              <span id="brandBadge" class="pill pill-ready">No Spoof Matched</span>
+            </div>
+            <div id="telemetryList" class="empty-note">Extracted domain length, subdomain depth, TLD risk, and token metrics appear here.</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="batchPanel" class="panel">
+        <form id="batchForm" class="card">
+          <div class="field">
+            <label for="batchInput">Domains / URLs (One per line, max 50)</label>
+            <textarea id="batchInput" rows="6">paypa1-secure-login.top
+github.com
+xn--pple-43d-login-confirm.tk
+docs.python.org
+micros0ft-verify-account.xyz</textarea>
+          </div>
+          <div class="bar-end spacer">
+            <button id="batchBtn" type="submit" class="btn btn-primary">Run Batch Triage</button>
+          </div>
+        </form>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>Batch Classification Results</h2>
+            <span class="pill">Calibrated Threshold &gt;= 65%</span>
+          </div>
+          <div id="batchResults" class="empty-note">Submit domains above to classify in bulk.</div>
+        </article>
+      </section>
+
+      <section id="historyPanel" class="panel">
+        <article class="card">
+          <div class="card-head">
+            <h2>Persisted Phishing Audit Ledger</h2>
+            <button id="refreshBtn" type="button" class="btn btn-ghost">Refresh</button>
+          </div>
+          <div id="historyList" class="empty-note">Authenticate to view stored classifications.</div>
+        </article>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

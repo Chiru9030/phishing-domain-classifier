@@ -1,45 +1,83 @@
-# Phishing Domain Classifier
+# Phishing Domain Classifier (`v1.0.0`)
 
-A Deep Learning model utilizing PyTorch to detect malicious phishing domains based on character-level lexical analysis.
+![Python](https://img.shields.io/badge/Python-3.12%2B%20Lexical%20ML-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Pydantic%20v2-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![NLP Security](https://img.shields.io/badge/Detection-Homoglyph%20%2B%20Typosquatting-22D3EE?style=for-the-badge)
+![SQLite WAL](https://img.shields.io/badge/SQLite-WAL%20Persistence-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Non--Root%20Read--Only-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-## 📖 Complete Brief
-This project uses Natural Language Processing (NLP) techniques applied directly to URLs to prevent users from navigating to malicious sites. While traditional blockers use blacklists (which are easily bypassed by newly registered domains), this project uses a Long Short-Term Memory (LSTM) neural network. The model reads the raw characters of a domain name (e.g., `paypal-security-update.com`) and learns the structural and lexical patterns commonly used by attackers to spoof legitimate brands. This character-level modeling allows it to successfully classify zero-day phishing links on the fly without relying on external databases.
+A zero-day phishing domain and URL detection engine combining **Shannon lexical entropy**, **IDN Punycode (`xn--`) & homoglyph normalization**, **Levenshtein edit distance typosquatting detection**, a **gradient-descent calibrated logistic scorer** with per-feature attribution drivers, optional RDAP/VirusTotal enrichment, and **SQLite WAL** persistence.
 
-## ✨ Features
-- **Deep Learning Architecture:** Employs an LSTM network built with PyTorch, ideal for sequential character data.
-- **Zero-Day Detection:** Focuses on lexical properties rather than known blacklists, effectively catching newly minted malicious domains.
-- **Self-Contained Training Script:** The provided script initializes the PyTorch model, generates a dummy dataset representing encoded URLs, and executes a full training loop over 5 epochs.
+## Live Demo & Screenshots
 
-## 🛠 Prerequisites
-- Python 3.x
-- `torch` (PyTorch)
+![Phishing Domain Classifier Screenshot](docs/screenshot.png)
 
-## 🚀 How to Run
+<details>
+<summary>Watch Live Homoglyph Detection, Spoof vs Trusted Comparison & Batch Triage Walkthrough (GIF)</summary>
 
-1. **Navigate to the classifier directory:**
-   ```bash
-   cd ./phishing-domain-classifier/
-   ```
+![Phishing Domain Classifier Live Demo](docs/demo.gif)
 
-2. **Install dependencies:**
-   Make sure PyTorch is installed on your system.
-   ```bash
-   pip3 install -r requirements.txt
-   ```
+</details>
 
-3. **Train the model:**
-   ```bash
-   python3 classifier.py
-   ```
+## Architecture
 
-4. **Expected Output:**
-   The script creates the neural network, generates a mock batch of character-encoded domains, and trains the model while logging the loss rate decreasing over each epoch:
-   ```text
-   [*] Initializing Deep Learning Phishing Classifier...
-   [*] Training highly specialized NLP model on domain lexical features...
-   Epoch 1/5 - Loss: 0.6953
-   Epoch 2/5 - Loss: 0.6865
-   ...
-   Epoch 5/5 - Loss: 0.6698
-   [+] Model ready for zero-day URL inference.
-   ```
+```mermaid
+flowchart LR
+  Input["URL / Hostname / Batch CSV"] --> Parse["Hostname & Punycode Normalizer"]
+  Parse --> Feat["Lexical Feature Extractor (Entropy + Levenshtein + Lure Tokens)"]
+  Feat --> ML["Calibrated Logistic Classifier + Feature Attribution"]
+  ML --> Ext["Optional RDAP & VirusTotal Enrichment"]
+  API["FastAPI + scrypt JWT Auth + Sliding Rate Limit"] --> ML
+  ML --> DB[("SQLite WAL (domain_classifications)")]
+  UI["Zero-Day Triage Console (CSP-Strict)"] --> API
+```
+
+## Capabilities
+
+- **Zero-Day Lexical Signals**: Measures Shannon entropy, digit/hyphen density, subdomain depth, raw IP hosts, high-abuse TLDs, and credential-lure tokens without signature latency.
+- **Homoglyph & Brand Spoof Engine**: Normalizes confusable substitutions (`0->o`, `1->l`, `rn->m`, `vv->w`) and checks Levenshtein edit distance against top protected targets (`paypal`, `microsoft`, `google`, `apple`, `github`, `coinbase`, etc.).
+- **Batch Triage & Explainability**: Explains every classification via top additive log-odds feature drivers and persists results to SQLite WAL.
+
+## Quick Start
+
+### 1. Local Setup (Python 3.12+)
+
+```bash
+cp .env.example .env
+pip install -r requirements.txt
+pytest -v
+
+# Start web dashboard + REST API
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+# Classify via CLI
+python main.py classify "https://paypa1-secure-login.top"
+```
+
+### 2. Docker (`--read-only` Non-Root)
+
+```bash
+docker compose up --build -d
+```
+
+Or run standalone container using `.env`:
+
+```bash
+docker build -t phishing-domain-classifier:v1.0.0 .
+docker run -d --name phishing-classifier \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --tmpfs /app/data:rw,uid=1000,gid=1000 \
+  --env-file .env \
+  -p 8000:8000 \
+  phishing-domain-classifier:v1.0.0
+```
+
+### 3. Kubernetes, Render & Ubuntu VM
+
+```bash
+kubectl apply -f k8s/
+sudo bash deploy/vm/bootstrap.sh
+```
+
+Render blueprint included in [`render.yaml`](render.yaml).
